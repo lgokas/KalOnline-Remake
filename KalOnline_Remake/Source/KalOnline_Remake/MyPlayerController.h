@@ -15,19 +15,18 @@ class KALONLINE_REMAKE_API AMyPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
-public:
-	AMyPlayerController();
-
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 	virtual void PlayerTick(float DeltaTime) override;
 
 private:
-	void MoveToCursor();
+	void HandleLeftClick();
+	void StartGroundMove(const FVector& Destination);
+	void UpdateGroundMove(float DeltaTime);
 
 	UFUNCTION()
-	void HandlePossessedPawnChanged(APawn* PreviousPawn, APawn* NewPawn);
+	void HandlePawnChanged(APawn* PreviousPawn, APawn* NewPawn);
 
 	UFUNCTION()
 	void HandleCapsuleHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
@@ -56,7 +55,11 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Click To Move", meta = (ClampMin = "0.0", Units = "s"))
 	float BumpPushDuration = 0.25f;
 
-	TOptional<FVector> ClickMoveDestination;
+	TOptional<FVector> GroundDestination;
 	TOptional<double> StopAfterBumpAt;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Camera", meta = (ClampMin = "0.0"))
+	float CameraSensitivity = 5.0f;
+
 	bool bIsOrbiting = false;
 };

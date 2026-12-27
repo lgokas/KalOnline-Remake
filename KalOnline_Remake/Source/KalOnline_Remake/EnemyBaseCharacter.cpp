@@ -72,7 +72,7 @@ void AEnemyBaseCharacter::CheckPlayerDistance()
 		CurrentState = EEnemyState::Chasing;
 		if (AIController->GetMoveStatus() == EPathFollowingStatus::Idle)
 		{
-			AIController->MoveToActor(Player, 100.0f);
+			AIController->MoveToActor(Player, AttackRange);
 		}
 	}
 

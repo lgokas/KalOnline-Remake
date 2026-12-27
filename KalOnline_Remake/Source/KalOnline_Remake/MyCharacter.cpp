@@ -1,29 +1,11 @@
 #include "MyCharacter.h"
 
 #include "Camera/CameraComponent.h"
+#include "EnemyBaseCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
-
-namespace
-{
-	constexpr float SteepestCameraPitch = -80.0f;
-	constexpr float HighestCameraPitch = 80.0f;
-	constexpr float ZoomDistancePerWheelStep = 100.0f;
-	constexpr float MinCameraDistance = 300.0f;
-	constexpr float MaxCameraDistance = 2500.0f;
-}
-
-void AMyCharacter::BeginPlay()
-{
-	Super::BeginPlay();
-
-}
-
-void AMyCharacter::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
+#include "EnhancedInputComponent.h"
+#include "InputAction.h"
 
 AMyCharacter::AMyCharacter()
 {
@@ -31,7 +13,7 @@ AMyCharacter::AMyCharacter()
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->bOrientRotationToMovement = true;
 	Movement->RotationRate = FRotator(0.0f, 2540.0f, 0.0f);
-	Movement->MaxWalkSpeed = 700.0f;
+	Movement->MaxWalkSpeed = WalkSpeed;
 	Movement->GetNavMovementProperties()->bUseAccelerationForPaths = false;
 	Movement->bRequestedMoveUseAcceleration = false;
 
@@ -45,18 +27,28 @@ AMyCharacter::AMyCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 }
 
-void AMyCharacter::OrbitCamera(const FVector2D& MouseDelta)
+void AMyCharacter::AttackEnemy(AEnemyBaseCharacter* Enemy)
 {
-	FRotator Rotation = CameraBoom->GetRelativeRotation();
-	Rotation.Yaw = FRotator::NormalizeAxis(Rotation.Yaw + MouseDelta.X * CameraSensitivity);
-	Rotation.Pitch = FMath::Clamp(Rotation.Pitch + MouseDelta.Y * CameraSensitivity,
-		SteepestCameraPitch, HighestCameraPitch);
-	Rotation.Roll = 0.0f;
-	CameraBoom->SetRelativeRotation(Rotation);
 }
 
-void AMyCharacter::ZoomCamera(float WheelDelta)
+void AMyCharacter::CancelAttack()
 {
-	CameraBoom->TargetArmLength = FMath::Clamp(CameraBoom->TargetArmLength - WheelDelta * ZoomDistancePerWheelStep,
-		MinCameraDistance, MaxCameraDistance);
+}
+
+void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		if (SkillAction1)
+		{
+			EIC->BindAction(SkillAction1, ETriggerEvent::Started, this, &AMyCharacter::UseSkill1);
+		}
+	}
+}
+
+void AMyCharacter::UseSkill1()
+{
+	UE_LOG(LogTemp, Display, TEXT("Skill 1 pressed!"));
 }

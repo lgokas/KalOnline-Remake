@@ -36,6 +36,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Aggro")
 	float LoseAggroRange = 700.0f;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Range")
+	float AttackRange = 50.0f;
+
 private:
 
 	TWeakObjectPtr<APawn> PlayerCharacter;

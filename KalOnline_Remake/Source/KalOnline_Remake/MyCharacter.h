@@ -1,43 +1,43 @@
 #pragma once
 
 #include "CoreMinimal.h"
-
-#include "EnemyBaseCharacter.h"
-
 #include "GameFramework/Character.h"
 #include "MyCharacter.generated.h"
 
-
+class AEnemyBaseCharacter;
 class UCameraComponent;
 class USpringArmComponent;
+class UInputAction;
 
 UCLASS()
 class KALONLINE_REMAKE_API AMyCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
 public:
-
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
 	AMyCharacter();
 
-	void OrbitCamera(const FVector2D& MouseDelta);
-	void ZoomCamera(float WheelDelta);
+	virtual void AttackEnemy(AEnemyBaseCharacter* Enemy);
+	virtual void CancelAttack();
+
+	USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+
+	UPROPERTY(BlueprintReadOnly)
+	float WalkSpeed{ 700.0f };
+
+protected:
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
-	UPROPERTY(EditDefaultsOnly, Category = "Camera", meta = (ClampMin = "0.0"))
-	float CameraSensitivity = 5.0f;
-
 	UPROPERTY(VisibleAnywhere, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
 	UPROPERTY(VisibleAnywhere, Category = "Camera")
 	TObjectPtr<UCameraComponent> FollowCamera;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> SkillAction1;
+
+	void UseSkill1();
 
 };
